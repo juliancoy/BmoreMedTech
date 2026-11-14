@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-09",
+  "command": "node scripts/lifetech-settings.browser.mjs",
+  "environment": "host; isolated synthetic fixtures",
+  "result": "PASS: desktop/mobile settings closed on load/reload, selection, Escape, outside click; no page errors",
+  "sha256": {
+    "assets/lifetech-appearance.js": "102d3372e8b1c6384d27196d839cd9b06385c886c3b2049723a41dde473a124a",
+    "assets/theme.js": "12f9441fe688eef6fca59d2515e73de213d6695c8bc06e9760296fc212396aa9",
+    "assets/lifetech-layouts.css": "ae7ef0d951039444f18573de4b571fce87315717fbf61083f7fbc865dd341579",
+    "index.html": "54e68f912eff4e1c5fb64ea585243ba047b1cb90d97e9d641d6144d71bd20496",
+    "lib/site-brand.js": "3146da0d97202a49f1220d647e9ab689d64e521e72c4d13a483202217a32bac4",
+    "scripts/lifetech-settings.browser.mjs": "42ec10167a05e94a00dc3062969bc4e254f522794b1264cd6384a0bea2203d73",
+    "package-lock.json": "9dc96c9904e856ca70b3dabc3fd46d5b8b5d41aa2a5fe4b740ebc11bbb688372"
+  }
+}

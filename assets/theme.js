@@ -158,7 +158,9 @@ function organizeNavigation() {
     return details
   }
   const appearance = nav.querySelector('.appearance-control')
-  const settings = appearance ? group('Settings', [appearance]) : null
+  // Appearance mounts its own closed disclosure so controls never enter the header flow.
+  const settings = appearance?.closest('details[data-nav-section="settings"]') || (appearance ? group('Settings', [appearance]) : null)
+  if (settings && !groups.includes(settings)) groups.push(settings)
   if (!summaryOnly) {
     links[10].textContent = 'About LifeTech'
     links[5].textContent = 'Branding guide'

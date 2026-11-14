@@ -32,7 +32,12 @@ export function setupLifeTechAppearance({getAccount = () => ({token:null})} = {}
  menu.setAttribute('aria-label','Theme settings')
  const summary=document.createElement('p');summary.className='appearance-title';summary.textContent='Theme preview'
  const panel=document.createElement('div');panel.className='appearance-panel'
- container?.before(menu);panel.append(label)
+ // Mount inside a closed disclosure immediately, before navigation enhancement.
+ const settings=document.createElement('details');settings.className='nav-group';settings.dataset.navSection='settings'
+ const trigger=document.createElement('summary');trigger.textContent='Settings'
+ const settingsPanel=document.createElement('div');settingsPanel.className='nav-group-links'
+ settingsPanel.append(menu);settings.append(trigger,settingsPanel)
+ container?.before(settings);panel.append(label)
  if(container)panel.append(container)
  const note=document.createElement('p');note.className='appearance-note';note.textContent='Preview for this browser. The site default stays unchanged.'
  const reset=document.createElement('button');reset.type='button';reset.className='appearance-reset';reset.textContent='Use site default'

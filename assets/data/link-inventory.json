@@ -193,6 +193,7 @@
     "pidp:serverless/test/account-identity.test.mjs",
     "pidp:serverless/test/app-login.test.mjs",
     "pidp:serverless/test/browser-sessions.test.mjs",
+    "pidp:serverless/test/directory-identity.test.mjs",
     "pidp:serverless/test/email-verification.test.mjs",
     "pidp:serverless/test/mcp-authorization.test.mjs",
     "pidp:serverless/test/portal-sso.test.mjs",

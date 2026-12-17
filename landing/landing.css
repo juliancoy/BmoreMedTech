@@ -64,7 +64,11 @@ h3 { font-size: 1.075rem; line-height: 1.3; margin-block: .9rem .42rem; }
   .community-intro p { max-width: 45ch; }
 }
 @media (max-width: 520px) {
-  .site-header { min-height: 70px; }
+  .site-header { min-height: 70px; gap: .5rem; }
+  .site-header .brand { font-size: 1.25rem; }
+  .site-header .brand img { width: 30px; height: 30px; }
+  .site-header nav { gap: .65rem; }
+  .login { gap: .35rem; padding-inline: .65rem; }
   .nav-community { display: none; }
   .ways-in { grid-template-columns: 1fr; }
   .ways-in article { border-left: 0; border-top: 1px solid var(--line); padding: 1rem 0; }

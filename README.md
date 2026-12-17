@@ -1,20 +1,18 @@
 # LifeTech
 
-LifeTech’s homepage is a thin branded entry to its OrgPortal organization page.
-Its public introduction comes from OrgPortal, and Login returns members to
-`/orgs/lifetech` through the shared portal’s member sign-in. The existing hero
-image, branding, theme controls, event preview and community media stay on the
-landing page. Medical datasets, taxonomy and strategy views remain available
-through their existing URLs. Organization services in the live deployment are
-provided by [OrgPortal](https://github.com/juliancoy/OrgPortal). The active
-local deployment checkout is `../OrgPortal`; this repository no
-longer vendors OrgPortal as a submodule.
+[LifeTech.fyi](https://lifetech.fyi/) is the public landing page for Baltimore’s
+LifeTech community. The LifeTech organization, event listings, newsletter
+signup, and member sign-in live on [OrgPortal](https://orgportal.cc/orgs/lifetech).
+[Baltimore MedTech](https://medtech.social/) hosts the medical datasets, clinical
+taxonomy, strategy analysis, and medical event filtering.
 
 ```sh
 npm ci
-npm run build
-npm run dev
+npm run build:lifetech
+npm run dev:worker -- --env lifetech
 ```
+
+For the Baltimore MedTech site, use `npm run build` or `npm run dev`.
 
 For the Docker local stack, `python run.py` defaults to `start`. The full stack
 requires the sibling PIdP checkout's `pidp_editme.py` configuration. To run only
@@ -73,22 +71,10 @@ placeholder links. The generated visualization also includes bounded link
 surfaces from the sibling OrgPortal and PIdP checkouts. Run the site and open
 `/clickthrough.html` to visualize `/link-inventory.json` as a source-page graph.
 
-The static site builds independently of OrgPortal's services. Both static builds and the MedTech/LifeTech Worker import the shared SEO renderer from `../OrgPortal/web/seo.mjs`; the sibling checkout must be present to build or bundle the Worker. Shared portal work
-belongs in `../OrgPortal`, and production
-portal deployment is handled through the CodeCollective deployment flow.
+The Worker uses shared routing and metadata helpers from the sibling
+`../OrgPortal` checkout. Release each site using its own Cloudflare environment.
 
-## Deployment
-
-Deploying this repository only publishes the LifeTech static
-site/Worker at `lifetech.fyi`:
-
-```sh
-./deploy.sh
-```
-
-This deploy path intentionally does not deploy OrgPortal, PIdP, chat, or the
-CodeCollective site bundle. Deploy shared portal changes from the CodeCollective
-repository so there is one OrgPortal production release path.
+See [deployment](DEPLOYMENT.md) for the LifeTech and MedTech release commands.
 
 ## Ownership
 
@@ -96,11 +82,11 @@ repository so there is one OrgPortal production release path.
 | --- | --- |
 | Credentials, social sign-in, sessions, core identity profiles, account security, and OAuth consent/tokens | PIdP, consumed through shared portal interfaces |
 | Organizations, membership, domain permissions, member profiles, governance, chat, personal calendars, and event administration/provider integrations including gallery storage | OrgPortal |
-| Medical datasets and APIs, clinical taxonomy, workforce/strategy analysis, branding, and medical filtering/presentation of the public event feed | LifeTech |
-| LifeTech static build and local site/Selenium harness | LifeTech |
+| Medical datasets and APIs, clinical taxonomy, workforce/strategy analysis, branding, and medical filtering/presentation of the public event feed | Baltimore MedTech |
+| LifeTech static build and local site/Selenium harness | Baltimore MedTech |
 
 Reuse the existing portal for shared capabilities. Implement shared behavior in
-OrgPortal/CodeCollective; do not copy its services or build another provider
+OrgPortal; do not copy its services or build another provider
 adapter here.
 
 OrgPortal owns branded sign-in entry points and application routing; reusable

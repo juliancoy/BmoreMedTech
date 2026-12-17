@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /pidp/
+Sitemap: https://lifetech.fyi/sitemap.xml

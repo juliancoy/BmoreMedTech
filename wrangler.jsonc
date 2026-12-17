@@ -37,7 +37,7 @@
       "vars": {
         "SITE_BRAND": "lifetech"
       },
-      "services": [{ "binding": "ORGPORTAL_WEB", "service": "orgportal-web" }]
+      "services": []
     }
   }
 }

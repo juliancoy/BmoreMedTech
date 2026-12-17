@@ -1,5 +1,4 @@
-import {renderHomeBranding} from './lib/home-branding.js'
-import { brandAssetResponse, discoveryResponse, renderHomeEvent } from './lib/public-discovery.js'
+import { brandAssetResponse } from './lib/public-discovery.js'
 import { withEventSourcePreview } from '../OrgPortal/web/eventSourcePreview.mjs'
 import { mobileHeaderCss, eventHeadGuard } from './lib/portal-display-compat.js'
 import { pitchPosterBase64 } from './lib/pitch-original-preview.js'
@@ -331,27 +330,6 @@ const productionWorker = {
       return new Response(bytes, {headers:{'content-type':'image/jpeg','cache-control':'public, max-age=31536000, immutable'}})
     }
 
-    if (env.SITE_BRAND === 'lifetech') {
-      const brand = siteBrand('lifetech')
-      const discovery = await discoveryResponse(request, env, brand)
-      if (discovery) return discovery
-      const asset = await brandAssetResponse(request, env, brand)
-      if (asset) return asset
-    }
-
-    if (env.SITE_BRAND === 'lifetech' && url.pathname === '/robots.txt') {
-      if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } })
-      const brand = siteBrand(env.SITE_BRAND)
-      const body = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /pidp/\nSitemap: ${brand.origin}/sitemap.xml\n`
-      return new Response(request.method === 'HEAD' ? null : body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } })
-    }
-
-    if (env.SITE_BRAND === 'lifetech' && ['/portals/lifetech', '/portals/lifetech/'].includes(url.pathname)) {
-      if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } })
-      url.pathname = '/'
-      return Response.redirect(url.toString(), 301)
-    }
-
     if (url.pathname === '/community' || url.pathname.startsWith('/community/')) {
       return Response.redirect(`${url.origin}/`, 301)
     }
@@ -462,18 +440,7 @@ const productionWorker = {
       return portalRootNavigationProxyResponse(request, env, url)
     }
 
-    const dynamicHome = env.SITE_BRAND === 'lifetech' && ['/', '/index.html'].includes(url.pathname) && request.method === 'GET'
-    let assetRequest = request
-    if (dynamicHome) {
-      const headers = new Headers(request.headers)
-      headers.delete('if-none-match'); headers.delete('if-modified-since')
-      assetRequest = new Request(request, { headers })
-    }
-    let response = await env.ASSETS.fetch(assetRequest)
-    if (dynamicHome) {
-      response = await renderHomeBranding(response, env, url)
-      response = await renderHomeEvent(response, env, url)
-    }
+    const response = await env.ASSETS.fetch(request)
     if (response.status !== 404) return applyStaticHeaders(request, url.pathname, response)
 
 
@@ -485,10 +452,66 @@ const productionWorker = {
   },
 }
 
+// These service URLs are used by OrgPortal data, MCP clients and issued email links.
+const lifeTechServicePath = /^(?:\/api\/(?:org|network)|\/event-preview\/medtech-pitch-competition-20261008\.jpg|\/pidp|\/\.well-known\/oauth-protected-resource\/api\/org\/mcp)(?:\/|$)/
+
+async function lifeTechNavigation(request, url, env) {
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } })
+  }
+  const path = url.pathname.replace(/\/+$/, '') || '/'
+  if (['/index.html', '/portals/lifetech'].includes(path)) {
+    const homepage = new URL('/', url)
+    homepage.search = url.search
+    return Response.redirect(homepage, 301)
+  }
+
+  const destination = new URL('https://orgportal.cc')
+  destination.pathname = url.pathname
+  destination.search = url.search
+  if (['/org-events', '/medtech-events'].includes(path)) {
+    destination.pathname = '/orgs/lifetech'
+    destination.searchParams.set('tab', 'events')
+    return Response.redirect(destination, 302)
+  }
+  if (path === '/branding' || path === '/branding.html') {
+    destination.pathname = '/orgs/lifetech/branding'
+    return Response.redirect(destination, 302)
+  }
+  if (path === '/onboarding' || /^\/availability(?:\/[^/]+)?$/.test(path)) {
+    destination.pathname = '/orgs/lifetech' + path
+    return Response.redirect(destination, 302)
+  }
+  if (path === '/ecosystem' || path.startsWith('/ecosystem-data/')) {
+    destination.pathname = path === '/ecosystem' ? '/ecosystem/network' : url.pathname
+    return Response.redirect(destination, 302)
+  }
+  if (path === '/users/login' && !destination.searchParams.has('next')) {
+    destination.searchParams.set('next', '/orgs/lifetech')
+  }
+  if (path === '/about' || path === '/about.html') return Response.redirect(new URL('/#community', url), 302)
+  if (/^\/(?:datasets?|taxonomy|map|need-availability-distortions)(?:[./]|$)/.test(path)) {
+    destination.hostname = 'medtech.social'
+    return Response.redirect(destination, 302)
+  }
+  if (isPortalPagePath(url.pathname) && path !== '/') return Response.redirect(destination, 302)
+
+  const icon = await brandAssetResponse(request, env, siteBrand('lifetech'))
+  if (icon) return icon
+  const response = await env.ASSETS.fetch(request)
+  return response.status === 404 && isHtmlNavigation(request)
+    ? notFoundResponse(request)
+    : applyStaticHeaders(request, url.pathname, response)
+}
+
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname === '/__portal/deployment') return notFoundResponse(request)
-    const missing = await missingPortalResource(request, new URL(request.url).pathname, env.ORG_API_ORIGIN || DEFAULT_ORG_API_ORIGIN)
+    const url = new URL(request.url)
+    if (url.pathname === '/__portal/deployment') return notFoundResponse(request)
+    if (env.SITE_BRAND === 'lifetech' && !lifeTechServicePath.test(url.pathname)) {
+      return lifeTechNavigation(request, url, env)
+    }
+    const missing = await missingPortalResource(request, url.pathname, env.ORG_API_ORIGIN || DEFAULT_ORG_API_ORIGIN)
     if (missing) return missing
     const response = await productionWorker.fetch(request, env)
     return response

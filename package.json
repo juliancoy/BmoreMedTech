@@ -28,7 +28,7 @@
     "sync:ecosystem": "npm --prefix ../OrgPortal/web run sync:ecosystem",
     "build:ecosystem": "node scripts/build-ecosystem.mjs",
     "test:ecosystem": "node --test scripts/ecosystem.test.mjs && npm --prefix ../OrgPortal/web run test:ecosystem",
-    "build:lifetech": "SITE_BRAND=lifetech vite build",
+    "build:lifetech": "node scripts/build-lifetech-landing.mjs",
     "test:ubuntu:heuristics": "node --test ../OrgPortal/desktop/ubuntu/aesthetic-heuristics.test.mjs && node ../OrgPortal/desktop/ubuntu/aesthetics.mjs --heuristics",
     "test:ubuntu:aesthetics": "node ../OrgPortal/desktop/ubuntu/aesthetics.mjs",
     "test:ubuntu:dev": "node ../OrgPortal/desktop/ubuntu/dev.test.mjs",

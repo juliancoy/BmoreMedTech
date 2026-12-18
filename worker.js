@@ -492,12 +492,14 @@ async function lifeTechNavigation(request, url, env) {
   if (path === '/users/login' && !destination.searchParams.has('next')) {
     destination.searchParams.set('next', '/orgs/lifetech')
   }
-  if (path === '/about' || path === '/about.html') return Response.redirect(new URL('/#community', url), 302)
+  if (path === '/about.html' || (path === '/about' && url.pathname !== path)) {
+    return Response.redirect(new URL('/about' + url.search, url), 301)
+  }
   if (/^\/(?:datasets?|taxonomy|map|need-availability-distortions)(?:[./]|$)/.test(path)) {
     destination.hostname = 'medtech.social'
     return Response.redirect(destination, 302)
   }
-  if (isPortalPagePath(url.pathname) && path !== '/') return Response.redirect(destination, 302)
+  if (path !== '/' && path !== '/about' && isPortalPagePath(url.pathname)) return Response.redirect(destination, 302)
 
   const icon = await brandAssetResponse(request, env, siteBrand('lifetech'))
   if (icon) return icon

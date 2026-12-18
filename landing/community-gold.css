@@ -64,7 +64,7 @@ h3 { font-size: 1.075rem; line-height: 1.3; margin-block: .9rem .42rem; }
   padding-block: clamp(42px, 6vw, 80px);
 }
 .people a:focus-visible { outline-color: var(--gold-light); }
-.people-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.7rem; }
+.people-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-top: 1.7rem; }
 .person {
   min-width: 0;
   padding: clamp(.85rem, 1.6vw, 1.5rem);

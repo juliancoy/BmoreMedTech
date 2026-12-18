@@ -7,6 +7,7 @@
   --gold-low: #cba54f;
   --grain: repeating-linear-gradient(113deg, #32240405 0 1px, transparent 1px 4px);
   --sheen: repeating-linear-gradient(7deg, #fff2c30e 0 1px, transparent 1px 5px);
+  --gold-texture: radial-gradient(ellipse at 48% 12%, #f9e7ae88, transparent 55%), var(--grain), var(--sheen), linear-gradient(135deg, var(--gold-light), var(--gold-mid) 52%, var(--gold-low));
   --ink: #061a26;
   --teal: #114842;
   --muted: #283737;
@@ -14,7 +15,7 @@
   font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   background: var(--gold-mid);
-  background-image: radial-gradient(ellipse at 48% 12%, #f9e7ae88, transparent 55%), var(--grain), var(--sheen), linear-gradient(135deg, var(--gold-light), var(--gold-mid) 52%, var(--gold-low));
+  background-image: var(--gold-texture);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, p, figure { margin: 0; }
@@ -113,6 +114,7 @@ h3 { font-size: 1.075rem; line-height: 1.3; margin-block: .9rem .42rem; }
 .brand-asset img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #0b2733; }
 .brand-swatches { list-style: none; padding: 0; margin-bottom: 1.5rem; }
 .swatch-color { display: block; height: 3rem; border-bottom: 1px solid #afc9ce; }
+.portal-background-swatch { background: var(--gold-texture) var(--gold-mid); }
 .brand-swatch div { padding: .75rem .85rem; }
 .brand-swatch code { color: var(--gold-light); white-space: nowrap; }
 .brand-swatch p { margin-top: .4rem; color: #c3d5d7; line-height: 1.5; font-size: .9rem; }

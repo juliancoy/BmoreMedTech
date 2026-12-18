@@ -12,7 +12,7 @@ async function loadHealthPreview() {
     if (!response.ok) throw new Error('Calendar preview unavailable')
     const events = await response.json()
     if (!events.length) {
-      preview.textContent = 'No upcoming events are listed in the preview.'
+      preview.textContent = 'No upcoming health events are listed.'
       return
     }
     const list = document.createElement('ul')
@@ -38,14 +38,8 @@ async function loadHealthPreview() {
     }
     preview.replaceChildren(list)
   } catch {
-    preview.textContent = 'The event preview is temporarily unavailable.'
+    preview.textContent = 'The event list is temporarily unavailable.'
   }
 }
 
-const observer = new IntersectionObserver(entries => {
-  if (entries.some(entry => entry.isIntersecting)) {
-    observer.disconnect()
-    void loadHealthPreview()
-  }
-}, { rootMargin: '400px' })
-observer.observe(document.querySelector('#health-calendar'))
+void loadHealthPreview()

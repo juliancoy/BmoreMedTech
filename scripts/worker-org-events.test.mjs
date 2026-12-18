@@ -5,7 +5,7 @@ import worker from '../worker.js'
 
 test('LifeTech moves OrgPortal pages to the portal domain', async () => {
   const source = await readFile(new URL('../../OrgPortal/web/src/ui/router/createAppRouter.tsx', import.meta.url), 'utf8')
-  const localPaths = new Set(['/', '/index.html', '/about', '/about.html', '/org-events', '/medtech-events', '/onboarding', '/availability', '/availability/:id', '/branding', '/branding.html'])
+  const localPaths = new Set(['/', '/index.html', '/about', '/about.html', '/calendar', '/calendar.html', '/branding', '/branding.html', '/org-events', '/medtech-events', '/onboarding', '/availability', '/availability/:id'])
   const env = { SITE_BRAND: 'lifetech', ASSETS: { fetch: async () => { throw new Error('Portal pages must not use landing assets') } } }
   for (const [, pattern] of source.matchAll(/path:\s*'([^']+)'/g)) {
     if (pattern === '*' || localPaths.has(pattern)) continue
@@ -14,14 +14,30 @@ test('LifeTech moves OrgPortal pages to the portal domain', async () => {
     assert.equal(response.status, 302, path)
     assert.equal(response.headers.get('location'), 'https://orgportal.cc' + path + '?source=event' + (path === '/users/login' ? '&next=%2Forgs%2Flifetech' : ''), path)
   }
-  for (const path of ['/onboarding', '/availability', '/availability/existing', '/branding', '/branding.html']) {
+  for (const path of ['/onboarding', '/availability', '/availability/existing']) {
     const response = await worker.fetch(new Request('https://lifetech.fyi' + path + '?source=old'), env)
-    const target = path === '/branding.html' ? '/branding' : path
-    assert.equal(response.headers.get('location'), 'https://orgportal.cc/orgs/lifetech' + target + '?source=old')
+    assert.equal(response.headers.get('location'), 'https://orgportal.cc/orgs/lifetech' + path + '?source=old')
   }
   for (const path of ['/org-events', '/medtech-events/']) {
     const response = await worker.fetch(new Request('https://lifetech.fyi' + path), env)
     assert.equal(response.headers.get('location'), 'https://orgportal.cc/orgs/lifetech?tab=events')
+  }
+})
+
+test('LifeTech serves calendar and branding locally with canonical URLs', async () => {
+  const env = {
+    SITE_BRAND: 'lifetech',
+    ASSETS: { fetch: async request => new Response(new URL(request.url).pathname) },
+  }
+  for (const path of ['/calendar', '/branding']) {
+    const response = await worker.fetch(new Request('https://lifetech.fyi' + path), env)
+    assert.equal(response.status, 200)
+    assert.equal(await response.text(), path)
+    for (const suffix of ['.html', '/']) {
+      const alias = await worker.fetch(new Request('https://lifetech.fyi' + path + suffix + '?source=old'), env)
+      assert.equal(alias.status, 301)
+      assert.equal(alias.headers.get('location'), 'https://lifetech.fyi' + path + '?source=old')
+    }
   }
 })
 

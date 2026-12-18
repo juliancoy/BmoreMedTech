@@ -455,6 +455,7 @@ const productionWorker = {
 
 // These service URLs are used by OrgPortal data, MCP clients and issued email links.
 const lifeTechServicePath = /^(?:\/api\/(?:org|network)|\/event-preview\/medtech-pitch-competition-20261008\.jpg|\/pidp|\/\.well-known\/oauth-protected-resource\/api\/org\/mcp)(?:\/|$)/
+const lifeTechLandingPages = new Set(['/', '/about', '/calendar', '/branding'])
 
 async function lifeTechNavigation(request, url, env) {
   if (!['GET', 'HEAD'].includes(request.method)) {
@@ -477,10 +478,6 @@ async function lifeTechNavigation(request, url, env) {
     destination.searchParams.set('tab', 'events')
     return Response.redirect(destination, 302)
   }
-  if (path === '/branding' || path === '/branding.html') {
-    destination.pathname = '/orgs/lifetech/branding'
-    return Response.redirect(destination, 302)
-  }
   if (path === '/onboarding' || /^\/availability(?:\/[^/]+)?$/.test(path)) {
     destination.pathname = '/orgs/lifetech' + path
     return Response.redirect(destination, 302)
@@ -492,14 +489,15 @@ async function lifeTechNavigation(request, url, env) {
   if (path === '/users/login' && !destination.searchParams.has('next')) {
     destination.searchParams.set('next', '/orgs/lifetech')
   }
-  if (path === '/about.html' || (path === '/about' && url.pathname !== path)) {
-    return Response.redirect(new URL('/about' + url.search, url), 301)
+  const page = path.replace(/\.html$/, '')
+  if (lifeTechLandingPages.has(page) && page !== url.pathname) {
+    return Response.redirect(new URL(page + url.search, url), 301)
   }
   if (/^\/(?:datasets?|taxonomy|map|need-availability-distortions)(?:[./]|$)/.test(path)) {
     destination.hostname = 'medtech.social'
     return Response.redirect(destination, 302)
   }
-  if (path !== '/' && path !== '/about' && isPortalPagePath(url.pathname)) return Response.redirect(destination, 302)
+  if (!lifeTechLandingPages.has(path) && isPortalPagePath(url.pathname)) return Response.redirect(destination, 302)
 
   const icon = await brandAssetResponse(request, env, siteBrand('lifetech'))
   if (icon) return icon

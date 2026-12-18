@@ -48,8 +48,8 @@ h1 em { color: #103837; }
 .hero-photo figcaption { color: var(--muted); font-size: .79rem; margin-top: .85rem; }
 h2 { font-size: clamp(2.55rem, 4.2vw, 4.4rem); line-height: 1.02; }
 h3 { font-size: 1.075rem; line-height: 1.3; margin-block: .9rem .42rem; }
-.about-header { padding-block: clamp(2.5rem, 6vw, 5rem); }
-.about-header .lede { max-width: 54ch; }
+.page-header { padding-block: clamp(2.5rem, 6vw, 5rem); }
+.page-header .lede { max-width: 54ch; }
 .people {
   background: #0b2733;
   color: var(--paper);
@@ -84,9 +84,9 @@ h3 { font-size: 1.075rem; line-height: 1.3; margin-block: .9rem .42rem; }
 .person h3 { margin-top: 1rem; color: var(--gold-light); line-height: 1.25; }
 .person a { margin-top: auto; padding-top: .9rem; text-underline-offset: .2em; font-size: .875rem; }
 .person p { color: #c3d5d7; font-size: .9rem; line-height: 1.5; }
-.hero + .health-calendar { border-top: 1px solid var(--line); }
 .health-calendar { padding-block: clamp(42px, 6vw, 80px); }
 .calendar-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+.calendar-heading h1 { max-width: none; }
 .calendar-heading p { margin-top: .65rem; line-height: 1.5; color: var(--muted); }
 #health-preview:empty { display: none; }
 #health-preview:not(:empty) { margin-top: 1.3rem; }
@@ -95,6 +95,27 @@ h3 { font-size: 1.075rem; line-height: 1.3; margin-block: .9rem .42rem; }
 .event-list time { font-weight: 750; }
 .event-list a { font-weight: 700; text-underline-offset: .2em; }
 .event-list span { display: block; font-size: .875rem; color: var(--muted); margin-top: .15rem; }
+.brand-guide { padding-bottom: clamp(2.5rem, 6vw, 5rem); }
+.brand-guide section { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.brand-guide section + section { margin-top: clamp(2rem, 5vw, 4rem); }
+.brand-assets, .brand-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.brand-asset, .brand-swatch {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 2px solid var(--gold);
+}
+.brand-asset { display: grid; gap: .7rem; padding: .8rem; text-underline-offset: .2em; }
+.brand-asset img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #0b2733; }
+.brand-swatches { list-style: none; padding: 0; margin-bottom: 1.5rem; }
+.swatch-color { display: block; height: 3rem; border-bottom: 1px solid #afc9ce; }
+.brand-swatch div { padding: .75rem .85rem; }
+.brand-swatch code { color: var(--gold-light); white-space: nowrap; }
+.brand-swatch p { margin-top: .4rem; color: #c3d5d7; line-height: 1.5; font-size: .9rem; }
 
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; gap: 2rem; }

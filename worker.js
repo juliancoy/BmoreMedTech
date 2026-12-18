@@ -8,6 +8,7 @@ import { isPortalPagePath, notFoundResponse, missingPortalResource } from '../Or
 import { applySeo, canonicalPath } from '../OrgPortal/web/seo.mjs'
 import { handleDatasetApi } from './worker/datasets.js'
 import { siteBrand } from './lib/site-brand.js'
+import { healthCalendarPreview } from './lib/lifetech-health-calendar.js'
 
 const ALLOWED_CORS_ORIGINS = new Set([
   'https://baltimore-medtech.jcloiacon.workers.dev',
@@ -460,6 +461,8 @@ async function lifeTechNavigation(request, url, env) {
     return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } })
   }
   const path = url.pathname.replace(/\/+$/, '') || '/'
+  if (path === '/health-calendar.json') return request.method === 'GET'
+    ? healthCalendarPreview() : new Response(null, { headers: { 'content-type': 'application/json' } })
   if (['/index.html', '/portals/lifetech'].includes(path)) {
     const homepage = new URL('/', url)
     homepage.search = url.search

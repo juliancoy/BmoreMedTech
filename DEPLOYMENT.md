@@ -12,7 +12,9 @@ shared upstream proxy and retain the original tenant hostname.
 
 ## Release LifeTech
 
-From this checkout with the sibling OrgPortal source present:
+From this checkout with the sibling OrgPortal and CodeCollective sources present.
+The landing Worker uses CodeCollective’s calendar sector mapping to filter the live
+Baltimore event feed.
 
 ```sh
 npm ci

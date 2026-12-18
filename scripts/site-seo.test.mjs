@@ -59,6 +59,6 @@ test('the static landing page points search and social previews at the public ho
   const html = await readFile(new URL('../landing/index.html', import.meta.url), 'utf8')
   const sitemap = await readFile(new URL('../landing/sitemap.xml', import.meta.url), 'utf8')
   assert.match(html, /rel="canonical" href="https:\/\/lifetech.fyi\/"/)
-  assert.match(html, /property="og:image" content="https:\/\/lifetech.fyi\/assets\/images\/medtech-community-poster.jpg"/)
+  assert.match(html, /property="og:image" content="https:\/\/lifetech.fyi\/assets\/images\/lifetech-origin-poster.jpg"/)
   assert.match(sitemap, /<loc>https:\/\/lifetech.fyi\/<\/loc>/)
 })

@@ -36,3 +36,5 @@
 {"date":"2026-12-18T21:04:03.200Z","worker_version":"598d0b29-4cf4-4437-b046-16b1eaf62bd9","content_sha256":"67e22a33aea9a8a816885304ec5cb8ca56e533cbe72e1c8b684e94362522b1b4","command":"node .local/lifetech-review/about.mjs https://598d0b29-lifetech.jcloiacon.workers.dev","result":"passed"}
 {"date":"2026-12-18T21:04:54.656Z","content_sha256":"97956028d86005a29f98b6887d01b07c6371f0d0e8c308b9173cf5774b1e58c8","command":"npm run build:lifetech && node --test scripts/site-seo.test.mjs","result":"passed"}
 {"date":"2026-12-18T21:05:21.898Z","worker_version":"90bc1133-9c23-4615-9b34-365321ca8060","command":"node .local/lifetech-review/tagline.mjs https://90bc1133-lifetech.jcloiacon.workers.dev","result":"passed"}
+{"date":"2026-12-18T21:27:58.052Z","content_sha256":"3dc28a0857e89d5d9ebf962f25e9af6de3753b1db74e3bb5d15f37bced7ad792","command":"npm run build:lifetech && node --test scripts/site-seo.test.mjs","result":"failed"}
+{"date":"2026-12-18T21:28:23.974Z","worker_version":"93aa23ba-5d50-4321-846b-0c068b2279cf","command":"node .local/lifetech-review/origin-poster.mjs https://93aa23ba-lifetech.jcloiacon.workers.dev","result":"passed"}

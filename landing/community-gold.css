@@ -25,14 +25,14 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
 .skip { position: absolute; top: 1rem; left: 1rem; padding: .7rem; background: var(--paper); transform: translateY(-200%); }
 .skip:focus { transform: none; z-index: 1; }
 .sidebar { background: var(--ink); color: var(--paper); border-right: 1px solid #735620; }
-.sidebar a:focus-visible { outline-color: var(--gold-light); }
-.sidebar .brand { background: var(--gold-light); padding: .3rem .55rem; border-radius: 5px; }
-.sidebar .brand img { width: min(151px, 100%); }
-.sidebar-inner { position: sticky; top: 0; padding: clamp(1.2rem, 3vw, 2.5rem) 1rem; }
-.brand { display: inline-flex; margin: 0 .6rem 1.3rem; }
-.brand img { display: block; width: 151px; height: auto; }
+.sidebar a:focus-visible { outline-color: var(--gold-light); outline-offset: -4px; }
+.sidebar .brand:focus-visible,
+.sidebar a[aria-current="page"]:focus-visible { outline-color: var(--ink); }
+.sidebar-inner { position: sticky; top: 0; padding-bottom: 1rem; }
+.brand { display: block; margin-bottom: .65rem; padding: .85rem 1.25rem; background: var(--gold-light); }
+.brand img { display: block; width: min(151px, 100%); height: auto; }
 nav { display: grid; gap: .2rem; font-size: .9rem; font-weight: 650; }
-nav a { display: block; padding: .66rem .7rem; text-decoration: none; border-radius: 4px; }
+nav a { display: block; padding: .66rem 1.25rem; text-decoration: none; }
 nav a[aria-current="page"] { background: var(--gold-light); color: var(--ink); }
 nav a:not([aria-current="page"]):hover { background: #233742; text-decoration: underline; text-underline-offset: .24em; }
 .hero { display: grid; grid-template-columns: 1.02fr 1fr; align-items: center; gap: clamp(26px, 3.5vw, 58px); padding-block: clamp(48px, 7vw, 100px); }
@@ -103,11 +103,11 @@ h3 { font-size: 1.075rem; line-height: 1.3; margin-block: .9rem .42rem; }
 @media (max-width: 700px) {
   body { grid-template-columns: 1fr; }
   .sidebar { border-right: 0; border-bottom: 1px solid #735620; }
-  .sidebar-inner { position: static; padding: .7rem 18px; }
-  .sidebar .brand { padding: .18rem .45rem; margin: 0 0 .45rem; }
-  .sidebar .brand img { width: 112px; }
-  nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem .3rem; font-size: .84rem; }
-  nav a { padding: .43rem .5rem; }
+  .sidebar-inner { position: static; padding-bottom: .45rem; }
+  .brand { padding-block: .5rem; margin-bottom: .25rem; }
+  .brand img { width: 112px; }
+  nav { gap: .1rem; font-size: .84rem; }
+  nav a { padding-block: .43rem; }
   .hero { padding-block: 2rem; }
 }
 @media (max-width: 520px) {

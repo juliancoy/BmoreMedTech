@@ -38,3 +38,4 @@
 {"date":"2026-12-18T21:05:21.898Z","worker_version":"90bc1133-9c23-4615-9b34-365321ca8060","command":"node .local/lifetech-review/tagline.mjs https://90bc1133-lifetech.jcloiacon.workers.dev","result":"passed"}
 {"date":"2026-12-18T21:27:58.052Z","content_sha256":"3dc28a0857e89d5d9ebf962f25e9af6de3753b1db74e3bb5d15f37bced7ad792","command":"npm run build:lifetech && node --test scripts/site-seo.test.mjs","result":"failed"}
 {"date":"2026-12-18T21:28:23.974Z","worker_version":"93aa23ba-5d50-4321-846b-0c068b2279cf","command":"node .local/lifetech-review/origin-poster.mjs https://93aa23ba-lifetech.jcloiacon.workers.dev","result":"passed"}
+{"date":"2026-12-18T21:29:32.445Z","content_sha256":"a0cdaced65e3007d8f5ea57ed28c6a4e3c11b64f155b5028e9ef7fc5cff171cd","worker_version":"4e7886e7-2235-4c7e-b720-e0b071bfdfb8","command":"npm run build:lifetech; node .local/lifetech-review/remove-community.mjs https://4e7886e7-lifetech.jcloiacon.workers.dev","result":"passed"}

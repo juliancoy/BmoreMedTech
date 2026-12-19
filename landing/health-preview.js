@@ -1,4 +1,44 @@
 const preview = document.querySelector('#health-preview')
+const imagePreview = document.querySelector('#event-image-preview')
+const enlargedImage = imagePreview.querySelector('img')
+let previewTrigger
+let pinned = false
+let closeTimer
+
+function schedulePreviewClose() {
+  if (!pinned) closeTimer = setTimeout(() => imagePreview.hidePopover(), 220)
+}
+
+imagePreview.addEventListener('pointerenter', () => clearTimeout(closeTimer))
+imagePreview.addEventListener('pointerleave', schedulePreviewClose)
+imagePreview.addEventListener('beforetoggle', event => {
+  if (event.newState === 'closed') {
+    clearTimeout(closeTimer)
+    previewTrigger?.setAttribute('aria-expanded', 'false')
+    previewTrigger = null
+    pinned = false
+  }
+})
+enlargedImage.addEventListener('error', () => imagePreview.hidePopover())
+
+function showImagePreview(trigger, event) {
+  clearTimeout(closeTimer)
+  if (previewTrigger === trigger) return
+  previewTrigger?.setAttribute('aria-expanded', 'false')
+  previewTrigger = trigger
+  trigger.setAttribute('aria-expanded', 'true')
+  enlargedImage.alt = event.title
+  enlargedImage.src = event.imageUrl
+  if (!imagePreview.matches(':popover-open')) imagePreview.showPopover()
+  const triggerRect = trigger.getBoundingClientRect()
+  const { width, height } = imagePreview.getBoundingClientRect()
+  const inset = 12
+  const beside = triggerRect.right + inset
+  const x = beside + width + inset <= innerWidth ? beside : triggerRect.left - width - inset
+  imagePreview.style.left = `${Math.max(inset, x)}px`
+  imagePreview.style.top = `${Math.max(inset, Math.min(triggerRect.top, innerHeight - height - inset))}px`
+}
+
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York',
   weekday: 'short',
@@ -26,6 +66,11 @@ async function loadHealthPreview() {
       const thumbnail = document.createElement('div')
       thumbnail.className = 'event-thumbnail'
       if (event.imageUrl) {
+        const trigger = document.createElement('button')
+        trigger.type = 'button'
+        trigger.setAttribute('aria-label', `Preview event image for ${event.title}`)
+        trigger.setAttribute('aria-controls', imagePreview.id)
+        trigger.setAttribute('aria-expanded', 'false')
         const image = document.createElement('img')
         image.alt = ''
         image.width = 56
@@ -33,9 +78,25 @@ async function loadHealthPreview() {
         image.loading = 'lazy'
         image.decoding = 'async'
         image.fetchPriority = 'low'
-        image.addEventListener('error', () => image.remove(), { once: true })
+        image.addEventListener('error', () => {
+          if (previewTrigger === trigger) imagePreview.hidePopover()
+          trigger.remove()
+        }, { once: true })
         image.src = event.imageUrl
-        thumbnail.append(image)
+        trigger.addEventListener('pointerenter', pointer => {
+          if (pointer.pointerType === 'mouse' && !pinned) showImagePreview(trigger, event)
+        })
+        trigger.addEventListener('pointerleave', schedulePreviewClose)
+        trigger.addEventListener('click', () => {
+          if (pinned && previewTrigger === trigger) {
+            imagePreview.hidePopover()
+            return
+          }
+          showImagePreview(trigger, event)
+          pinned = true
+        })
+        trigger.append(image)
+        thumbnail.append(trigger)
       }
       const detail = document.createElement('div')
       const link = document.createElement('a')

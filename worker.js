@@ -1,96 +1,24 @@
-import { brandAssetResponse } from './lib/public-discovery.js'
 import { withEventSourcePreview } from '../OrgPortal/web/eventSourcePreview.mjs'
 import { mobileHeaderCss, eventHeadGuard } from './lib/portal-display-compat.js'
-import { pitchPosterBase64 } from './lib/pitch-original-preview.js'
 import { eventListingPreview } from '../OrgPortal/web/eventListingPreview.mjs'
 import { sitePageSeo } from './lib/site-seo.js'
 import { isPortalPagePath, notFoundResponse, missingPortalResource } from '../OrgPortal/web/portalRoutes.mjs'
 import { applySeo, canonicalPath } from '../OrgPortal/web/seo.mjs'
 import { handleDatasetApi } from './worker/datasets.js'
 import { siteBrand } from './lib/site-brand.js'
-import { healthCalendarPreview } from './lib/lifetech-health-calendar.js'
 
-const ALLOWED_CORS_ORIGINS = new Set([
-  'https://baltimore-medtech.jcloiacon.workers.dev',
-  'https://lifetech.fyi',
-  'https://medtech.social',
-  'https://baltimoremedtech.org',
-  'https://www.baltimoremedtech.org',
-  'https://bmoremedtech.org',
-  'https://www.bmoremedtech.org',
-  'https://codecollective.us',
-])
+import {
+  DEFAULT_ORG_API_ORIGIN,
+  applyApiHeaders,
+  applyStaticHeaders,
+  isHtmlNavigation,
+  portalServiceResponse,
+  preflightResponse,
+  proxyResponse,
+  rasterSocialImage,
+} from '../OrgPortal/web/tenant-edge.mjs'
 
-const DEFAULT_ORG_API_ORIGIN = 'https://org-codecollective.jcloiacon.workers.dev'
-const DEFAULT_CHAT_API_ORIGIN = 'https://chat-codecollective.jcloiacon.workers.dev'
-const DEFAULT_PIDP_API_ORIGIN = 'https://pidp-codecollective.jcloiacon.workers.dev'
 const DEFAULT_PORTAL_SITE_ORIGIN = 'https://codecollective.us'
-
-
-function allowedCorsOrigin(request) {
-  const origin = request.headers.get('origin')
-  if (!origin) return null
-  if (ALLOWED_CORS_ORIGINS.has(origin)) return origin
-  try {
-    const url = new URL(origin)
-    if (['localhost', '127.0.0.1', 'host.docker.internal'].includes(url.hostname)) return origin
-  } catch {
-    return null
-  }
-  return null
-}
-
-function applyCorsHeaders(request, headers) {
-  const origin = allowedCorsOrigin(request)
-  if (!origin) return headers
-  headers.set('access-control-allow-origin', origin)
-  headers.set('access-control-allow-methods', 'GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS')
-  headers.set('access-control-allow-headers', request.headers.get('access-control-request-headers') || 'authorization,content-type,x-requested-with')
-  headers.set('access-control-max-age', '86400')
-  headers.append('vary', 'Origin')
-  return headers
-}
-
-function preflightResponse(request) {
-  if (request.headers.has('origin') && !allowedCorsOrigin(request)) {
-    return new Response(null, { status: 403 })
-  }
-  const headers = applyCorsHeaders(request, new Headers({ allow: 'GET, HEAD, OPTIONS' }))
-  return new Response(null, { status: 204, headers })
-}
-
-function trimTrailingSlash(value) {
-  return String(value || '').replace(/\/+$/, '')
-}
-
-function splitSetCookieHeader(value) {
-  if (!value) return []
-  return value
-    .split(/,(?=\s*[^;,\s]+=)/g)
-    .map((cookie) => cookie.trim())
-    .filter(Boolean)
-}
-
-function responseSetCookies(headers) {
-  if (typeof headers.getSetCookie === 'function') {
-    const cookies = headers.getSetCookie()
-    if (cookies.length) return cookies
-  }
-  return splitSetCookieHeader(headers.get('set-cookie'))
-}
-
-function stripCookieDomains(responseHeaders, cookies) {
-  responseHeaders.delete('set-cookie')
-  for (const cookie of cookies) {
-    responseHeaders.append('set-cookie', cookie.replace(/;\s*Domain=[^;]+/gi, ''))
-  }
-}
-
-function prefixProxyLocation(location, prefix) {
-  if (!prefix || !location || !location.startsWith('/')) return location
-  if (location === prefix || location.startsWith(`${prefix}/`)) return location
-  return `${prefix}${location}`
-}
 
 function tenantPortalPageTitle(pathname, brand) {
   if (pathname === '/branding') return `Brand Guide | ${brand.name}`
@@ -121,22 +49,6 @@ function tenantPortalMetadata(url, brand) {
     siteName: brand.name,
     ...(sitePageSeo(url.pathname, brand) || {}),
   }
-}
-
-// Eventbrite page image optimizers are not stable crawler image endpoints.
-// Unwrap only the known provider URL; keep SVG flyers out of raster social cards.
-function rasterSocialImage(value, origin) {
-  if (!value) return null
-  try {
-    let image = new URL(value, origin)
-    if (['eventbrite.com', 'www.eventbrite.com'].includes(image.hostname) && image.pathname.endsWith('/_next/image')) {
-      const original = new URL(image.searchParams.get('url'))
-      if (original.protocol === 'https:' && ['img.evbuc.com', 'cdn.evbuc.com'].includes(original.hostname)) image = original
-      else return null
-    }
-    if (!['https:', 'http:'].includes(image.protocol) || /\.svg$/i.test(image.pathname)) return null
-    return image.href
-  } catch { return null }
 }
 
 async function applyTenantPortalMetadata(request, response, url, env) {
@@ -191,56 +103,6 @@ async function applyTenantPortalMetadata(request, response, url, env) {
   })
 }
 
-function proxyResponse(request, targetOriginValue, url, { stripPrefix = '', rewriteCookieDomain = false, forwardedPrefix = '' } = {}) {
-  const targetUrl = new URL(url)
-  const targetOrigin = new URL(trimTrailingSlash(targetOriginValue))
-  targetUrl.protocol = targetOrigin.protocol
-  targetUrl.hostname = targetOrigin.hostname
-  targetUrl.port = targetOrigin.port
-  if (stripPrefix && (url.pathname === stripPrefix || url.pathname.startsWith(`${stripPrefix}/`))) {
-    targetUrl.pathname = url.pathname.slice(stripPrefix.length) || '/'
-  }
-
-  const headers = new Headers(request.headers)
-  headers.set('x-forwarded-host', url.host)
-  headers.set('x-forwarded-proto', url.protocol.replace(':', ''))
-  if (forwardedPrefix) headers.set('x-forwarded-prefix', forwardedPrefix)
-  headers.delete('host')
-
-  const proxiedInit = {
-    method: request.method,
-    headers,
-    body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
-    redirect: 'manual',
-  }
-  if (proxiedInit.body) proxiedInit.duplex = 'half'
-
-  return fetch(new Request(targetUrl.toString(), proxiedInit)).then((response) => {
-    if (response.status === 101) return response
-    const responseHeaders = new Headers(response.headers)
-    if (forwardedPrefix && responseHeaders.has('location')) {
-      responseHeaders.set('location', prefixProxyLocation(responseHeaders.get('location') || '', forwardedPrefix))
-    }
-    if (rewriteCookieDomain) {
-      const cookies = responseSetCookies(response.headers)
-      if (cookies.length) {
-        stripCookieDomains(responseHeaders, cookies)
-      }
-      const publicAvatar = /^\/avatars\//.test(targetUrl.pathname)
-        && ['GET', 'HEAD'].includes(request.method)
-        && [200, 304].includes(response.status)
-        && !cookies.length
-      if (!publicAvatar) responseHeaders.set('cache-control', 'no-store')
-      responseHeaders.set('referrer-policy', 'no-referrer')
-    }
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: responseHeaders,
-    })
-  })
-}
-
 function portalRootAssetProxyResponse(request, env, url) {
   if (env.ORGPORTAL_WEB) return env.ORGPORTAL_WEB.fetch(new Request(url, request))
   const targetUrl = new URL(url)
@@ -255,44 +117,6 @@ function portalRootNavigationProxyResponse(request, env, url) {
   targetUrl.pathname = '/__portal_root/'
   return proxyResponse(request, env.PORTAL_SITE_ORIGIN || DEFAULT_PORTAL_SITE_ORIGIN, targetUrl, { rewriteCookieDomain: true })
     .then((response) => applyTenantPortalMetadata(request, response, url, env))
-}
-
-function applyApiHeaders(request, response) {
-  if (response.status === 101) return response
-  const headers = applyCorsHeaders(request, new Headers(response.headers))
-  headers.set('x-content-type-options', 'nosniff')
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  })
-}
-
-function applyStaticHeaders(request, path, response) {
-  const headers = new Headers(response.headers)
-
-  if (/\b(?:no-store|private)\b/i.test(headers.get('cache-control') || '')) {
-    // Dynamic homepage HTML must retain its stricter freshness policy.
-  } else if (path.startsWith('/assets/')) {
-    headers.set('cache-control', 'public, max-age=31536000, immutable')
-  } else if (path === '/' || path.endsWith('.html')) {
-    headers.set('cache-control', 'public, max-age=0, must-revalidate')
-  } else {
-    headers.set('cache-control', 'public, max-age=300, must-revalidate')
-  }
-  applyCorsHeaders(request, headers)
-
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  })
-}
-
-function isHtmlNavigation(request) {
-  if (request.method !== 'GET') return false
-  const accept = request.headers.get('accept') || ''
-  return accept.includes('text/html')
 }
 
 function isRootPortalAssetPath(pathname) {
@@ -325,12 +149,8 @@ const productionWorker = {
   async fetch(request, env) {
     const url = new URL(request.url)
     if (request.method === 'OPTIONS') return preflightResponse(request)
-    if (url.pathname === '/event-preview/medtech-pitch-competition-20261008.jpg') {
-      if (!['GET','HEAD'].includes(request.method)) return new Response(null, {status:405})
-      const bytes = request.method === 'HEAD' ? null : Uint8Array.from(atob(pitchPosterBase64), c => c.charCodeAt(0))
-      return new Response(bytes, {headers:{'content-type':'image/jpeg','cache-control':'public, max-age=31536000, immutable'}})
-    }
-
+    const service = await portalServiceResponse(request, env, url)
+    if (service) return service
     if (url.pathname === '/community' || url.pathname.startsWith('/community/')) {
       return Response.redirect(`${url.origin}/`, 301)
     }
@@ -373,59 +193,6 @@ const productionWorker = {
       return applyApiHeaders(request, response)
     }
 
-    if (url.pathname === '/.well-known/oauth-protected-resource/api/org/mcp' || url.pathname.startsWith('/.well-known/oauth-protected-resource/api/org/mcp/')) {
-      const response = await proxyResponse(request, env.ORG_API_ORIGIN || DEFAULT_ORG_API_ORIGIN, url)
-      return applyApiHeaders(request, response)
-    }
-
-    if (url.pathname === '/api/governance' || url.pathname.startsWith('/api/governance/')) {
-      const response = await proxyResponse(request, env.ORG_API_ORIGIN || DEFAULT_ORG_API_ORIGIN, url)
-      return applyApiHeaders(request, response)
-    }
-
-    if (url.pathname === '/api/org' || url.pathname.startsWith('/api/org/')) {
-      const response = await proxyResponse(request, env.ORG_API_ORIGIN || DEFAULT_ORG_API_ORIGIN, url, { stripPrefix: '/api/org' })
-      if (request.method === 'GET' && /^\/api\/org\/api\/network\/events\/public\/[^/]+$/.test(url.pathname) && response.ok) {
-        try {
-          const event = await response.clone().json()
-          let enriched = await withEventSourcePreview(event)
-          if (url.pathname.endsWith('/medtech-startup-pitch-competition-eventbri')) {
-            const poster = new URL('/event-preview/medtech-pitch-competition-20261008.jpg', url.origin).href
-            enriched = { ...enriched, social_image_url: poster, image_url: event.image_url || poster }
-          } else if (enriched !== event) {
-            const image = rasterSocialImage(enriched.social_image_url, url.origin)
-            enriched = image ? { ...enriched, social_image_url: image, image_url: enriched.image_url || image } : event
-          }
-          if (enriched !== event) {
-            const headers = new Headers(response.headers)
-            for (const name of ['content-length', 'content-encoding', 'etag']) headers.delete(name)
-            headers.set('cache-control', 'no-store')
-            return applyApiHeaders(request, Response.json(enriched, { status: response.status, headers }))
-          }
-        } catch { /* Preserve the API response when preview lookup fails. */ }
-      }
-      return applyApiHeaders(request, response)
-    }
-
-    if (url.pathname === '/api/network' || url.pathname.startsWith('/api/network/')) {
-      const response = await proxyResponse(request, env.ORG_API_ORIGIN || DEFAULT_ORG_API_ORIGIN, url)
-      return applyApiHeaders(request, response)
-    }
-
-    if (url.pathname === '/api/chat' || url.pathname.startsWith('/api/chat/')) {
-      const response = await proxyResponse(request, env.CHAT_API_ORIGIN || DEFAULT_CHAT_API_ORIGIN, url, { stripPrefix: '/api/chat' })
-      return applyApiHeaders(request, response)
-    }
-
-    if (url.pathname === '/pidp' || url.pathname.startsWith('/pidp/')) {
-      const response = await proxyResponse(request, env.PIDP_PROXY_ORIGIN || env.PIDP_API_ORIGIN || DEFAULT_PIDP_API_ORIGIN, url, {
-        stripPrefix: '/pidp',
-        forwardedPrefix: '/pidp',
-        rewriteCookieDomain: true,
-      })
-      return applyApiHeaders(request, response)
-    }
-
     // LifeTech-owned static routes; never route these through the shared portal.
     const ecosystemAssets = { '/ecosystem': '/ecosystem/', '/ecosystem/': '/ecosystem/' }
     if (ecosystemAssets[url.pathname]) {
@@ -453,67 +220,10 @@ const productionWorker = {
   },
 }
 
-// These service URLs are used by OrgPortal data, MCP clients and issued email links.
-const lifeTechServicePath = /^(?:\/api\/(?:org|network)|\/event-preview\/medtech-pitch-competition-20261008\.jpg|\/pidp|\/\.well-known\/oauth-protected-resource\/api\/org\/mcp)(?:\/|$)/
-const lifeTechLandingPages = new Set(['/', '/about', '/calendar', '/branding'])
-
-async function lifeTechNavigation(request, url, env) {
-  if (!['GET', 'HEAD'].includes(request.method)) {
-    return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } })
-  }
-  const path = url.pathname.replace(/\/+$/, '') || '/'
-  if (path === '/health-calendar.json') return request.method === 'GET'
-    ? healthCalendarPreview() : new Response(null, { headers: { 'content-type': 'application/json' } })
-  if (['/index.html', '/portals/lifetech'].includes(path)) {
-    const homepage = new URL('/', url)
-    homepage.search = url.search
-    return Response.redirect(homepage, 301)
-  }
-
-  const destination = new URL('https://orgportal.cc')
-  destination.pathname = url.pathname
-  destination.search = url.search
-  if (['/org-events', '/medtech-events'].includes(path)) {
-    destination.pathname = '/orgs/lifetech'
-    destination.searchParams.set('tab', 'events')
-    return Response.redirect(destination, 302)
-  }
-  if (path === '/onboarding' || /^\/availability(?:\/[^/]+)?$/.test(path)) {
-    destination.pathname = '/orgs/lifetech' + path
-    return Response.redirect(destination, 302)
-  }
-  if (path === '/ecosystem' || path.startsWith('/ecosystem-data/')) {
-    destination.pathname = path === '/ecosystem' ? '/ecosystem/network' : url.pathname
-    return Response.redirect(destination, 302)
-  }
-  if (path === '/users/login' && !destination.searchParams.has('next')) {
-    destination.searchParams.set('next', '/orgs/lifetech')
-  }
-  const page = path.replace(/\.html$/, '')
-  if (lifeTechLandingPages.has(page) && page !== url.pathname) {
-    return Response.redirect(new URL(page + url.search, url), 301)
-  }
-  if (/^\/(?:datasets?|taxonomy|map|need-availability-distortions)(?:[./]|$)/.test(path)) {
-    destination.hostname = 'medtech.social'
-    return Response.redirect(destination, 302)
-  }
-  if (!lifeTechLandingPages.has(path) && isPortalPagePath(url.pathname)) return Response.redirect(destination, 302)
-
-  const icon = await brandAssetResponse(request, env, siteBrand('lifetech'))
-  if (icon) return icon
-  const response = await env.ASSETS.fetch(request)
-  return response.status === 404 && isHtmlNavigation(request)
-    ? notFoundResponse(request)
-    : applyStaticHeaders(request, url.pathname, response)
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
     if (url.pathname === '/__portal/deployment') return notFoundResponse(request)
-    if (env.SITE_BRAND === 'lifetech' && !lifeTechServicePath.test(url.pathname)) {
-      return lifeTechNavigation(request, url, env)
-    }
     const missing = await missingPortalResource(request, url.pathname, env.ORG_API_ORIGIN || DEFAULT_ORG_API_ORIGIN)
     if (missing) return missing
     const response = await productionWorker.fetch(request, env)

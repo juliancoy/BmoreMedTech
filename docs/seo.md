@@ -30,7 +30,8 @@ The exact rule is recorded in `config/lifetech-crawler-rule.json`.
 
 ## Release verification
 
-Run `npm run test:events`, `npm run build:lifetech`, and
+For the LifeTech public site, use its separate LifeTech repository. Run
+`npm run test:events` and
 `npx wrangler deploy --env lifetech --dry-run` before the LifeTech-only release.
 Check homepage HTML without JavaScript, favicon bytes, manifest identity,
 all four sitemap endpoints and access with a non-browser user agent afterward.

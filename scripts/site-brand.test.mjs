@@ -32,14 +32,10 @@ test('MedTech and LifeTech have distinct names, imagery, origins, and preference
   }
 })
 
-test('deployment routes and asset directories keep the sites separate', () => {
+test('MedTech Worker deploys only its own domain', () => {
   const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'))
   assert.equal(config.vars.SITE_BRAND, 'medtech')
-  assert.equal(config.env.lifetech.vars.SITE_BRAND, 'lifetech')
-  assert.notEqual(config.name, config.env.lifetech.name)
-  assert.notEqual(config.assets.directory, config.env.lifetech.assets.directory)
   assert.deepEqual(config.routes.map(route => route.pattern), [new URL(siteBrand('medtech').origin).hostname])
-  assert.deepEqual(config.env.lifetech.routes.map(route => route.pattern), [new URL(siteBrand('lifetech').origin).hostname])
   assert.throws(() => siteBrand('unknown'), /Unknown site brand/)
 })
 

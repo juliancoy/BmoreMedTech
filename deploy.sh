@@ -12,7 +12,7 @@ usage() {
 Usage: ./deploy.sh [options]
 
 Deploys Baltimore MedTech at medtech.social.
-LifeTech: npm run build:lifetech && npm run deploy:lifetech
+LifeTech is released from the separate LifeTech repository.
 
 This repository does not deploy OrgPortal or CodeCollective. Shared portal
 changes must be deployed from the CodeCollective repository.

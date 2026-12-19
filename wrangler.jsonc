@@ -15,29 +15,13 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "services": [{ "binding": "ORGPORTAL_WEB", "service": "orgportal-web" }],
+  "services": [
+    {
+      "binding": "ORGPORTAL_WEB",
+      "service": "orgportal-web"
+    }
+  ],
   "vars": {
     "SITE_BRAND": "medtech"
-  },
-  "env": {
-    "lifetech": {
-      "name": "lifetech",
-      "workers_dev": true,
-      "routes": [
-        {
-          "pattern": "lifetech.fyi",
-          "custom_domain": true
-        }
-      ],
-      "assets": {
-        "directory": "dist-lifetech",
-        "binding": "ASSETS",
-        "run_worker_first": true
-      },
-      "vars": {
-        "SITE_BRAND": "lifetech"
-      },
-      "services": []
-    }
   }
 }

@@ -1,6 +1,6 @@
 import { isPortalPagePath } from '../OrgPortal/web/portalRoutes.mjs'
 import { readFileSync, existsSync } from 'node:fs'
-import { brandAssetResponse } from './lib/public-discovery.js'
+import { brandAssetResponse } from '../OrgPortal/web/tenant-edge.mjs'
 import { sitePageSeo } from './lib/site-seo.js'
 import { applySeo, canonicalPath } from '../OrgPortal/web/seo.mjs'
 import { defineConfig } from 'vite'

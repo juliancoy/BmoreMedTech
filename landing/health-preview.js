@@ -23,6 +23,20 @@ async function loadHealthPreview() {
       const start = new Date(event.start)
       date.dateTime = start.toISOString()
       date.textContent = dateFormat.format(start)
+      const thumbnail = document.createElement('div')
+      thumbnail.className = 'event-thumbnail'
+      if (event.imageUrl) {
+        const image = document.createElement('img')
+        image.alt = ''
+        image.width = 56
+        image.height = 56
+        image.loading = 'lazy'
+        image.decoding = 'async'
+        image.fetchPriority = 'low'
+        image.addEventListener('error', () => image.remove(), { once: true })
+        image.src = event.imageUrl
+        thumbnail.append(image)
+      }
       const detail = document.createElement('div')
       const link = document.createElement('a')
       link.href = event.url
@@ -33,7 +47,7 @@ async function loadHealthPreview() {
         organizer.textContent = event.organizer
         detail.append(organizer)
       }
-      item.append(date, detail)
+      item.append(date, thumbnail, detail)
       list.append(item)
     }
     preview.replaceChildren(list)
